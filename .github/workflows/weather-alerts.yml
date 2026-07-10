@@ -1,0 +1,29 @@
+name: Metro Atlanta Weather Alerts
+
+on:
+  schedule:
+    # 11:00 UTC = 7:00 AM EDT / 6:00 AM EST
+    # Adjust the hour below if you want a different local time.
+    - cron: "0 11 * * *"
+  workflow_dispatch: {}  # lets you manually trigger a run from the Actions tab
+
+jobs:
+  check-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run alert check
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python check_alerts.py
